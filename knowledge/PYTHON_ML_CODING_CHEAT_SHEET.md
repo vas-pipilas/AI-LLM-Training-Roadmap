@@ -8,6 +8,7 @@
 
 ## Navigation
 
+- [DLS C2 W2 — Optimization methods and Python coding recipes](#dls-c2-w2--optimization-methods-and-python-coding-recipes)
 - [Matrix shape magic — DLS logistic regression debugging](#matrix-shape-magic--dls-logistic-regression-debugging) — transpose, dot, reshape, broadcasting, and shape comments.
 
 | Level | Jump to | Use it for |
@@ -1656,3 +1657,150 @@ For the full **ELI5 cat-classifier lab**, from 64×64 RGB images through `initia
 ### Deep Learning Specialization C1: Shallow neural network (ELI5)
 
 [Full one-hidden-layer guide](DLS_C1_SHALLOW_NEURAL_NETWORK_ELI5.md) records exact supplied exercises, shapes, tanh/sigmoid forward pass and cross-entropy, test evidence, and the difference between cost and calculus gradients. Formula-to-code audit: check each operand shape, all nonlinear transforms, negative sign, reduction and normalizer 1/m.
+
+
+---
+
+## DLS C2 W2 — Optimization methods and Python coding recipes
+
+**Source:** Andrew Ng, Deep Learning Specialization, Course 2 Week 2, *Optimization Methods*, completed student lab \`C2W2_Assignment.py\` (December 2026). This is the **canonical syntax lookup**, not a second generic cheat sheet. The original graded functions are preserved in the lab; independent examples below use different data. Eight exercise implementations were present in the submitted export; the screenshot explicitly showed "All tests passed" for Exercise 8. Do not confuse visible notebook test calls with independently rerun hidden grading.
+
+### The mental model: one training step
+
+\`\`\`text
+mini-batch -> forward -> loss -> backward (gradients)
+           -> optimizer (weights update) -> repeat
+\`\`\`
+
+**Backpropagation computes \`dW\`/\`db\`; the optimizer uses those gradients to change \`W\`/\`b\`.** A learning-rate schedule adjusts the size of the updates; it does not compute gradients. An **epoch** traverses the training examples once; an **optimizer step** updates parameters once (normally per mini-batch). In the lab, Adam's \`t\` counts optimizer steps, while scheduling uses epoch numbers.
+
+### 1. Random mini-batches: shuffle, slice, preserve labels
+
+Andrew Ng's \`X\` is \`(features, examples)\`, \`Y\` is \`(1, examples)\`. **Examples are columns**, so use \`[:, start:stop]\` and apply the **same permutation** to \`X\` and \`Y\`.
+
+\`\`\`python
+import numpy as np
+import math
+features = np.arange(30).reshape(3, 10)  # 3 features, 10 examples
+labels = np.arange(10).reshape(1, 10)    # one label per example
+rng = np.random.default_rng(42)          # modern local RNG
+order = rng.permutation(features.shape[1])
+mixed_features = features[:, order]
+mixed_labels = labels[:, order]
+size = 4
+full = features.shape[1] // size         # 2 complete groups
+for group in range(full):
+    start, stop = group * size, (group + 1) * size
+    xb = mixed_features[:, start:stop]   # (3, 4)
+    yb = mixed_labels[:, start:stop]     # (1, 4)
+    assert xb.shape[1] == yb.shape[1]
+tail_x = mixed_features[:, full * size:] # (3, 2)
+tail_y = mixed_labels[:, full * size:]   # (1, 2)
+assert tail_x.shape == (3, 2)
+\`\`\`
+
+**Syntax:** \`np.random.permutation(m)\` returns a shuffled ordering of integers \`0..m-1\`; \`A[:, permutation]\` selects/reorders columns; \`math.floor(m / size)\` rounds down; \`m // size\` is integer floor division for positive integers; \`m % size\` is the remainder; \`range(n)\` starts at 0; \`A[:, start:]\` means all remaining columns; \`list.append((xb, yb))\` adds a **tuple** containing paired arrays. \`np.random.seed(seed)\` sets NumPy's legacy global random state (the lab does this for reproducibility); prefer \`np.random.default_rng(seed)\` for independent new code. A mini-batch of size 1 is SGD; size \`m\` is full-batch GD. Powers of two are common, not mandatory.
+
+### 2. Gradient descent and Momentum
+
+For a parameter \`p\` and its gradient \`g\`:
+- **GD:** \`p = p - alpha * g\` (current slope only).
+- **Momentum:** \`v = beta * v + (1-beta) * g\`, then \`p = p - alpha * v\` (smoothed past slopes).
+- \`beta=0\` removes momentum; larger \`beta\` retains more history, but can oversmooth. \`beta=0.9\` is a common teaching starting point, not a universal optimum.
+
+\`\`\`python
+weight = np.array([[2.0, -1.0]])
+gradient = np.array([[0.4, -0.2]])
+velocity = np.zeros_like(weight)        # same shape and dtype as weight
+beta, alpha = 0.9, 0.01
+velocity = beta * velocity + (1-beta) * gradient
+weight = weight - alpha * velocity
+assert velocity.shape == weight.shape == (1, 2)
+\`\`\`
+
+**New function:** \`np.zeros_like(array)\` creates zeros matching the input shape (and normally dtype). It avoids manually retyping dimensions; when using integer inputs, specify \`dtype=float\` if floating-point optimizer state is required. \`np.zeros((rows, cols))\` takes an explicit shape instead. The lab stores per-layer velocities under dynamic keys such as \`v["dW" + str(layer)]\`.
+
+### 3. Adam: two memories + bias correction
+
+Adam combines **momentum-like first moments** \`v\` (signed gradient averages) with **RMSProp-like second raw moments** \`s\` (squared gradient averages). Both start at zero. At optimizer step \`t >= 1\`:
+
+\`\`\`python
+v = beta1 * v + (1-beta1) * grad
+s = beta2 * s + (1-beta2) * grad**2
+v_hat = v / (1-beta1**t)
+s_hat = s / (1-beta2**t)
+parameter = parameter - alpha * v_hat / (np.sqrt(s_hat) + epsilon)
+\`\`\`
+
+**ELI5:** \`v_hat\` asks "which direction have gradients generally pointed?" and \`s_hat\` asks "how large have gradients generally been?" The denominator rescales each parameter's step. \`1-beta**t\` corrects the zero-start bias; omit it and early estimates are systematically small. \`epsilon\` prevents division by zero. \`s\` is an average of **squares**, not the statistical variance. \`**2\` squares elementwise; \`np.sqrt(array)\` takes elementwise square roots; \`**t\` is exponentiation (not XOR). Parentheses around \`np.sqrt(s_hat) + epsilon\` matter.
+
+\`\`\`python
+grad = np.array([0.2, -0.4])
+v = np.zeros_like(grad)
+s = np.zeros_like(grad)
+beta1, beta2, epsilon, alpha = 0.9, 0.999, 1e-8, 0.001
+t = 1  # increment ONCE per optimizer update, not per layer
+v = beta1*v + (1-beta1)*grad
+s = beta2*s + (1-beta2)*(grad**2)
+v_hat = v/(1-beta1**t)
+s_hat = s/(1-beta2**t)
+step = alpha*v_hat/(np.sqrt(s_hat)+epsilon)
+assert step.shape == (2,)
+\`\`\`
+
+**Lab defaults:** \`beta1=0.9\`, \`beta2=0.999\`, \`epsilon=1e-8\`, \`learning_rate=0.01\` for the graded Adam helper. These are **lab values**, not recommended universal LLM hyperparameters. Adam maintains additional tensors \`v\` and \`s\` of parameter shape, so optimizer memory matters at LLM scale. Modern LLM fine-tuning frequently uses AdamW (decoupled weight decay): **weight decay is NOT the same thing as learning-rate decay**.
+
+### 4. Learning-rate decay: inverse time vs fixed intervals
+
+The notebook labels its schedules "exponential weight decay," but the actual implemented function is **inverse-time learning-rate decay**, not \`alpha0 * exp(-k*t)\`, and not regularization/weight decay.
+
+\`\`\`python
+import numpy as np
+base_lr, decay, epoch, interval = 0.5, 0.3, 100, 100
+continuous = base_lr / (1 + decay * epoch)
+staircase = base_lr / (1 + decay * np.floor(epoch / interval))
+assert np.isclose(staircase, 0.3846153846153846)
+assert np.floor(10/100) == 0
+assert np.floor(100/100) == 1
+\`\`\`
+
+- \`np.floor(x)\`: greatest integer **less than or equal to** \`x\` (returned as floating-point for floating inputs); \`np.floor(2.9)=2.0\`, \`np.floor(-2.1)=-3.0\`. It is not \`round()\` or \`int()\` for negative numbers.
+- \`epoch / interval\` measures elapsed intervals; \`np.floor(...)\` means the learning rate changes only at interval boundaries.
+- \`np.isclose(a,b)\` compares floats with tolerance; avoid exact equality for most computed floats.
+- Compute scheduled learning rate from the **original** \`base_lr\` and the current epoch, not by repeatedly decaying an already-decayed value, unless implementing a deliberately recursive schedule.
+- \`decay=None\` and \`if decay: lr = decay(base_lr, epoch, decay_rate)\` show that a **function is a first-class value** in Python: pass the callable itself, without parentheses; calling \`decay(...)\` invokes it.
+- In the supplied lab, the decay function is called **after** the epoch's optimizer updates, so the newly calculated rate affects subsequent updates. Read schedule placement before comparing learning curves.
+
+### 5. Hyperparameter pocket reference
+
+| Name | Controls | Lab illustration / caution |
+|---|---|---|
+| \`learning_rate\` / \`alpha\` | size of weight update | too large can oscillate/diverge; too small can stall |
+| \`mini_batch_size\` | examples per optimizer step | 64 in lab; affects memory, gradient noise, updates per epoch |
+| \`beta\` | Momentum history | 0.9 in model |
+| \`beta1\` | Adam signed-gradient history | 0.9 |
+| \`beta2\` | Adam squared-gradient history | 0.999 |
+| \`epsilon\` | numerical stability in Adam | 1e-8 |
+| \`t\` | Adam optimizer step counter | starts at 1 for first update |
+| \`num_epochs\` | complete training-data passes | 5000 in illustrative moons runs |
+| \`decay_rate\` | inverse-time decay strength | larger means faster reduction |
+| \`time_interval\` | epoch spacing of staircase changes | 100 in exercise test; default 1000 |
+| \`seed\` | reproducible shuffling | same seed -> same permutation for same RNG method |
+
+**Practical LLM bridge:** PyTorch's \`loss.backward()\` computes gradients; \`optimizer.step()\` updates weights; \`optimizer.zero_grad()\` clears accumulated gradients; \`scheduler.step()\` advances a chosen schedule. Distinguish gradient accumulation steps, optimizer steps, epochs and token counts. Production transformer recipes may add warmup, clipping, mixed precision, AdamW, cosine schedules and distributed optimizer state; these are **beyond the specific notebook**.
+
+### 6. Common mistakes and quick checks
+
+- Wrong axis: \`X[start:stop, :]\` slices features in Andrew's layout, not examples. Use \`X[:, start:stop]\`.
+- Shuffling \`X\` and \`Y\` independently destroys labels. Reuse **one** permutation.
+- Ignoring the remainder silently drops examples. Use \`m % batch_size\` and a tail slice.
+- Forgetting to preserve \`v\`/\`s\` across updates resets optimizer memory.
+- Confusing \`v\` with \`s\`: only \`s\` uses \`gradient**2\`.
+- Incrementing Adam \`t\` inside the layer loop applies inconsistent bias correction.
+- Using \`epoch / interval\` without \`np.floor\` makes decay continuous instead of staircase.
+- Confusing learning-rate decay with regularization's weight decay.
+- Claiming Adam always wins: on the lab's moons example Adam converges faster under the shown settings, but tuned learning-rate schedules allow simpler optimizers to perform competitively.
+
+**Quick self-test:** If \`X.shape=(5,130)\` and batch size is 64, expect two full batches \`(5,64)\` and one remainder \`(5,2)\`. If \`base_lr=0.5\`, \`decay=0.3\`, \`interval=100\`, epochs 10 and 100 give 0.5 and approximately 0.384615 respectively.
+
+**Source-specific functions covered:** \`update_parameters_with_gd\`, \`random_mini_batches\`, \`initialize_velocity\`, \`update_parameters_with_momentum\`, \`initialize_adam\`, \`update_parameters_with_adam\`, \`update_lr\`, \`schedule_lr_decay\`. The user independently implemented all eight in the exported assignment. This section documents reusable syntax, not a replacement for their work.
