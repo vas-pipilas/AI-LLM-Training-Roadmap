@@ -1804,3 +1804,56 @@ assert np.floor(100/100) == 1
 **Quick self-test:** If \`X.shape=(5,130)\` and batch size is 64, expect two full batches \`(5,64)\` and one remainder \`(5,2)\`. If \`base_lr=0.5\`, \`decay=0.3\`, \`interval=100\`, epochs 10 and 100 give 0.5 and approximately 0.384615 respectively.
 
 **Source-specific functions covered:** \`update_parameters_with_gd\`, \`random_mini_batches\`, \`initialize_velocity\`, \`update_parameters_with_momentum\`, \`initialize_adam\`, \`update_parameters_with_adam\`, \`update_lr\`, \`schedule_lr_decay\`. The user independently implemented all eight in the exported assignment. This section documents reusable syntax, not a replacement for their work.
+
+
+---
+
+## DLS Course 2 Week 3 — TensorFlow 2 / automatic differentiation and logits (2026-12-07)
+
+**Full ELI5, original-lab mapping and student-specific mistakes:** [DLS C2 W3 TensorFlow guide](DLS_C2_W3_TENSORFLOW_ELI5.md). The snippets below are independent reusable examples, not graded exercise answers.
+
+```python
+import tensorflow as tf
+
+# Numeric values vs quoted strings; trainable state
+raw = tf.constant([1, 2, 3])
+x = tf.cast(raw, tf.float32)  # not tf.cast("raw", ...)
+weight = tf.Variable(1.0)
+
+# Matrix multiplication and activation
+W = tf.constant([[1., 2.], [3., 4.]])  # (2,2)
+X = tf.constant([[5.], [6.]])          # (2,1)
+b = tf.constant([[0.], [1.]])          # (2,1)
+Z = tf.math.add(tf.linalg.matmul(W, X), b)  # (2,1)
+A = tf.keras.activations.relu(Z)
+
+# Class IDs to one-hot vectors
+target = tf.one_hot([0, 2], depth=3)  # (2 examples,3 classes)
+logits = tf.constant([[3., 1., 0.], [0., 1., 3.]])
+per_example_loss = tf.keras.losses.categorical_crossentropy(
+    target, logits, from_logits=True
+)
+total_loss = tf.reduce_sum(per_example_loss)  # scalar sum
+mean_loss = tf.reduce_mean(per_example_loss)  # scalar mean
+
+# Auto-diff and optimizer update
+p = tf.Variable(2.0)
+opt = tf.keras.optimizers.Adam(learning_rate=0.01)
+with tf.GradientTape() as tape:
+    loss = tf.square(3.0 * p - 4.0)
+grads = tape.gradient(loss, [p])
+opt.apply_gradients(zip(grads, [p]))
+
+# Streaming mini-batches
+dataset = tf.data.Dataset.from_tensor_slices((tf.ones((5, 2)), tf.range(5)))
+for batch_x, batch_y in dataset.batch(2).prefetch(2):
+    print(batch_x.shape, batch_y.shape)  # (2,2), (2,) then (1,2), (1,)
+```
+
+**Shape conventions:** Andrew Ng's manual network uses (features, examples), while categorical cross-entropy expects (examples, classes). Check `tf.transpose` at that boundary. `tf.reshape(image, [-1])` flattens; `tf.cast(image, tf.float32)/255.0` scales pixels. `tf.one_hot` encodes class IDs; `tf.Variable(initializer(shape=(out_units,in_units)))` creates trainable initialized weights. `GlorotNormal` balances weight scale; zero biases are common outside the lab's specific initialization exercise.
+
+**Syntax rule:** in `outer(inner(value), option=True)`, close both calls; `tf.keras.losses.categorical_crossentropy` is a namespace chain. Use **raw logits** with `from_logits=True` and do not apply softmax first. `tf.reduce_sum` is **not** a mean; sum losses across uneven batches and divide by total examples for the epoch metric. If differentiating a sum rather than mean, gradient magnitude scales with batch size. `GradientTape` computes derivatives, and `apply_gradients` changes the weights; neither alone performs the whole training step.
+
+**Lab parameters (not universal defaults):** 12288→25→12→6, ReLU hidden layers, 6-way classification; Adam learning rate 0.0001, minibatch size 32, prefetch 8, default 1500 epochs (demo call 100). **Modern API caveat:** the source targets TensorFlow 2.3; metric reset is typically `reset_state()` in current TensorFlow rather than the older `reset_states()`.
+
+**LLM bridge:** token logits, cross-entropy, automatic differentiation, AdamW and streaming batches generalize; LLMs additionally need tokenization, attention, masking and sequence-aware shapes. See the dedicated guide for the distinction between course material and future engineering concepts.
