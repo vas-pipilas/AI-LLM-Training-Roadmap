@@ -73,3 +73,9 @@ Assess **independent**, **with reference documentation**, and **with a hint** se
 ## Living-update contract
 
 At meaningful future milestones append: **date, course/week, student's code or answer, observed tests, misconception or breakthrough, independent-vs-guided distinction, suggested bridge, whether the next course remains suitable**. Cross-link rather than duplicate detailed lesson explanations; retain the [canonical cookbook](PYTHON_ML_CODING_CHEAT_SHEET.md) for syntax and [Learning Log](../LEARNING_LOG.md) for chronological milestones. Keep the student's pace and the [Golden Rule](GUIDED_CODING_GOLDEN_RULE.md). No user data, passwords or customer information belongs in this diagnostic.
+
+## Standing automatic-update guardrail (2026-12-07)
+
+The student explicitly requests **proactive maintenance without repeated reminders**. During active tutoring, the assistant must identify material recurring gaps, breakthroughs, independently demonstrated corrections, and significant checkpoints, then update this canonical GitHub file when warranted. No commit-per-typo or arbitrary cadence; assess on evidence. Record both **progress** and **remaining uncertainty**, including the exact observation, course/week, independent vs guided status, observed tests, and an appropriate future micro-exercise. Reconcile older entries when new evidence shows improvement. Link substantial milestones from the Learning Log or course tracker as needed; do not create competing diagnostics.
+
+This guardrail is also installed in [AGENTS.md](../AGENTS.md) and [the adaptive training contract](ADAPTIVE_ML_LLM_TRAINING_CONTRACT.md). It operates in active authorized conversations with GitHub access, **not** as continuous unattended background monitoring. If a needed write fails or access is absent, report that rather than claiming success.
