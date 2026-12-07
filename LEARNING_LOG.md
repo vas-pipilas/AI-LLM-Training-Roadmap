@@ -188,6 +188,10 @@ User reports that calculus in the one-hidden-layer neural-network lab was hard, 
 
 **ELI5 study note:** [Shallow Neural Network Lab](knowledge/DLS_C1_SHALLOW_NEURAL_NETWORK_ELI5.md). Next practice: concrete numeric forward pass, y=0/1 cross-entropy, formula-to-code checklist, then tiny derivatives when backprop begins.
 
+### 7 December 2026 — Cross-specialization diagnostic preserved for post-certificate review
+
+Created [Cumulative ML/LLM Learning Diagnostic](knowledge/CUMULATIVE_LEARNING_DIAGNOSTIC.md) from the historical course log, ML booklet, DLS tracker, tutoring observations and current BatchNorm/hyperparameter quiz. It covers **all recorded weeks and topics across the ML Specialization and DLS to date**, not merely the latest quiz. It records repeated tensor/NumPy shape/indexing issues, complete data-to-gradient provenance, calculus-to-code accuracy, hyperparameter experiment judgment, normalization and optimizer mechanics; it also records student-authored public-test successes and growing independence. The plan is to consult and update this diagnostic at the end of the **full Deep Learning Specialization** before choosing targeted bridges or proceeding to PyTorch. No extra course gate or claim of certificate completion.
+
 ## Concepts to revisit
 
 Add entries here as they appear during training. A useful entry answers three questions:
