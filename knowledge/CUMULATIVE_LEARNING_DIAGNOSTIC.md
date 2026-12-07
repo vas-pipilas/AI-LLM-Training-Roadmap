@@ -79,3 +79,16 @@ At meaningful future milestones append: **date, course/week, student's code or a
 The student explicitly requests **proactive maintenance without repeated reminders**. During active tutoring, the assistant must identify material recurring gaps, breakthroughs, independently demonstrated corrections, and significant checkpoints, then update this canonical GitHub file when warranted. No commit-per-typo or arbitrary cadence; assess on evidence. Record both **progress** and **remaining uncertainty**, including the exact observation, course/week, independent vs guided status, observed tests, and an appropriate future micro-exercise. Reconcile older entries when new evidence shows improvement. Link substantial milestones from the Learning Log or course tracker as needed; do not create competing diagnostics.
 
 This guardrail is also installed in [AGENTS.md](../AGENTS.md) and [the adaptive training contract](ADAPTIVE_ML_LLM_TRAINING_CONTRACT.md). It operates in active authorized conversations with GitHub access, **not** as continuous unattended background monitoring. If a needed write fails or access is absent, report that rather than claiming success.
+
+
+## 2026-12-07 — DLS Course 2 Week 3: TensorFlow framework transition
+
+**Evidence:** student-uploaded `C2W3_Assignment.py`, six graded implementations, and public-test screenshots for parameter initialization, forward propagation and total loss. The source also contains test invocations for the other exercises; do not infer hidden-grader results or final certificate completion. [Detailed ELI5 and coding examples](DLS_C2_W3_TENSORFLOW_ELI5.md).
+
+**Progress:** wrote a valid TensorFlow linear computation, sigmoid with dtype cast, one-hot/reshape, Glorot-initialized trainable parameter dictionary, five-step linear/ReLU forward propagation and `categorical_crossentropy(..., from_logits=True)` with transposition and `tf.reduce_sum`. Public tests for initialization, forward propagation and loss were visibly successful. This extends earlier manual NumPy backprop knowledge into framework APIs.
+
+**Observed friction:** first passed literal string `"z"` instead of variable `z` to `tf.cast` and sigmoid; initially missed nested closing parentheses when wrapping an initializer in `tf.Variable`; one-hot semantics and multi-level TensorFlow API names were new. Reinforces the existing **syntax-to-semantics, nested-call structure and shape/axis** practice themes. No evidence that this indicates conceptual inability; corrected implementations followed.
+
+**What to assess later:** (1) predict TensorFlow matrix/label shapes for an unseen batch, (2) explain raw logits vs softmax probabilities and `from_logits=True`, (3) show why summing per-example losses then dividing by example count handles uneven batches, (4) write a tiny ungraded `GradientTape`+optimizer step from memory, (5) distinguish immutable tensor from trainable variable and separate gradients from optimizer updates. Track independent vs reference-assisted results separately.
+
+**Course decision:** continue DLS as planned; no new course gate. Revisit these topics during the post-certificate diagnostic and before the PyTorch transition.
