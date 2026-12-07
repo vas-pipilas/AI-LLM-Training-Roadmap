@@ -78,3 +78,15 @@ Do not over-assess every chat message or force the student to demonstrate knowle
 Canonical career plan: ROADMAP.md. This file: adaptive teaching and assessment contract. Exercise rule: GUIDED_CODING_GOLDEN_RULE.md. Learning events: LEARNING_LOG.md. Full theory and examples: knowledge/MACHINE_LEARNING_SPECIALIZATION_COMPLETE_BOOKLET.md. Syntax: knowledge/PYTHON_ML_CODING_CHEAT_SHEET.md.
 
 When the roadmap changes, update the rationale and the new plan in these existing canonical files; avoid duplicate competing versions, uncontrolled branches or unsupported claims about credential completion.
+
+## Mandatory proactive evidence maintenance (2026-12-07)
+
+**Standing student authorization:** Maintain [the cumulative learning diagnostic](CUMULATIVE_LEARNING_DIAGNOSTIC.md) proactively during normal learning conversations, without waiting for a reminder or a new request to document. Use the same GitHub-main workflow and preservation checks required by [AGENTS.md](../AGENTS.md).
+
+**Trigger threshold:** A repeated pattern across different tasks/weeks; an important misconception or conceptual breakthrough; a completed lab/course with observed evidence; an independent solution to a previously assisted problem; or a material shift in strengths, interests or readiness. A single typo or one wrong quiz answer is insufficient to label a persistent gap, although a significant one-off misunderstanding may be recorded explicitly as provisional.
+
+**Recording discipline:** Separate observed code/test results from inference, independent work from guided work, and unresolved from corrected gaps. Keep a chronological, nonjudgmental audit trail. When evidence contradicts an older concern, update its status rather than silently carrying forward a stale weakness. Prioritize a small targeted reinforcement over a redundant new certificate. Avoid interrupting graded exercises or giving unrequested solutions.
+
+**At certificate completion:** Use the accumulated record to propose a brief evidence-based review of weak spots and readiness for PyTorch and LLM engineering. The student approves any substantive roadmap change.
+
+**Operational limit:** This is a rule for active tutoring sessions, not an unattended background agent. If GitHub access or an update is unavailable, disclose that fact; do not claim a commit occurred.
