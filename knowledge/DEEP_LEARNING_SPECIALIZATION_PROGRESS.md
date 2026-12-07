@@ -54,6 +54,10 @@ Before progressing to substantial PyTorch training, aim to explain and implement
 
 This is a readiness guide, not a new compulsory gate or a reason to delay studying useful material.
 
+## Cross-specialization cumulative diagnostic (2026-12-07)
+
+**Authoritative long-horizon learning assessment:** [Cumulative ML/LLM Learning Diagnostic](CUMULATIVE_LEARNING_DIAGNOSTIC.md). This covers the complete recorded Machine Learning Specialization and current DLS lab/quiz history, strengths, recurring difficulties, improvement evidence and the student-approved **post-full-certificate review**. It is not a new course gate. This older tracker’s opening snapshot (“Course 1 started”) is historical and should not be mistaken for the current status; by 2026-12-07 the student has completed DLS Course 1 as reported and worked through Course 2 Week 2 graded optimization labs with observed public tests. DLS Course 2 completion and the full professional certificate are **not** claimed.
+
 ## Evidence log
 
 ### 2026-11-05 — Course started
