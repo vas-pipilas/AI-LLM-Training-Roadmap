@@ -1,9 +1,9 @@
 # Deep Learning Specialization — Personalized Progress and Learning Evidence
 
 **Started:** 2026-11-05 (student-reported).
-**Current course:** Course 1 — Neural Networks and Deep Learning.
+**Current checkpoint:** Course 3 — Structuring Machine Learning Projects (theoretical notes supplied).
 **Training goal:** ML/LLM Engineering, with practical Voice/Telecom expertise.
-**Progress:** Started. No course lessons, assignments, or tests from this specialization have yet been reported as completed.
+**Progress:** Course 1 completed as reported; Course 2 labs through Week 3 documented; Course 3 notes studied. Certificate status not independently verified.
 
 This tracker is the **course-specific evidence record**. The [adaptive training contract](ADAPTIVE_ML_LLM_TRAINING_CONTRACT.md) describes the standing evaluation policy, [ROADMAP.md](../ROADMAP.md) establishes course sequence, and [LEARNING_LOG.md](../LEARNING_LOG.md) records major milestones. Do not duplicate every chat message or turn a single question into a diagnosis.
 
@@ -37,9 +37,9 @@ Never claim a test passed without observed output. Do not give graded solutions 
 
 | Course | Status | Intended focus |
 | --- | --- | --- |
-| 1. Neural Networks and Deep Learning | **Started 2026-11-05** | Neuron math, vectorization, forward/backpropagation, data origin and shapes |
-| 2. Improving Deep Neural Networks | Not started | Optimization, initialization, regularization, tuning, debugging |
-| 3. Structuring Machine Learning Projects | Not started | Error analysis, data and evaluation strategy, prioritization |
+| 1. Neural Networks and Deep Learning | Completed as reported | Neuron math, vectorization, forward/backpropagation, data origin and shapes |
+| 2. Improving Deep Neural Networks | Labs through Week 3 documented | Optimization, initialization, regularization, tuning, debugging |
+| 3. Structuring Machine Learning Projects | Theory notes consolidated | Error analysis, data and evaluation strategy, prioritization |
 | 4. Convolutional Neural Networks | Not started | Architectures, feature learning, pretrained models |
 | 5. Sequence Models | Not started | Embeddings, sequence networks, attention, Transformers |
 
@@ -103,3 +103,8 @@ Student reported: "starting Deep Learning Specialization". Reaffirmed request to
 ### Upcoming entries
 
 Add entries after specific labs or substantial conceptual milestones. Every entry should distinguish **observed success**, **unresolved question**, **teaching intervention**, and **next action**. Write corrections into existing canonical references when learned; don't invent new files for every question.
+
+
+### 2026-12-12 — Course 3 strategy
+
+[Course 3 reference](ML_ENGINEERING_STRATEGY_AND_SYSTEM_DESIGN.md) and [cumulative diagnostic](CUMULATIVE_LEARNING_DIAGNOSTIC.md) updated. Source study and integration are documented; independent diagnostic performance and external course completion remain unverified. Continue planned sequence.
