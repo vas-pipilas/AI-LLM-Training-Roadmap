@@ -1,9 +1,9 @@
 # Cumulative learning diagnostic — Andrew Ng / DeepLearning.AI journey
 
-**Updated:** 2026-12-07  
+**Updated:** 2026-12-12  
 **Purpose:** Preserve the *entire observed learning trajectory*, from the Machine Learning Specialization through the ongoing Deep Learning Specialization, for an evidence-based post-professional-certificate review. This is a living diagnostic, **not** a certificate, scorecard, fixed label, or substitute for the original lab notebooks.
 
-**Status:** Machine Learning Specialization Courses 1–3 studied/completed as reported; Deep Learning Specialization Course 1 completed as reported, Course 2 Week 1 and Week 2 graded exercises completed with observed public tests where stated; Course 2 hyperparameter/BatchNorm quiz currently in progress. Do **not** infer DLS Course 2 or the five-course professional certificate is finished. Public notebook tests are not hidden-grader certification.
+**Status:** Machine Learning Specialization Courses 1–3 studied/completed as reported; Deep Learning Specialization Course 1 completed as reported, Course 2 Week 1 and Week 2 graded exercises completed with observed public tests where stated; Course 2 Week 3 TensorFlow work documented; Course 3 theoretical material studied and supplied for consolidation. Do **not** infer DLS Course 2 or the five-course professional certificate is finished. Public notebook tests are not hidden-grader certification.
 
 ## Evidence and how to interpret it
 
@@ -60,7 +60,7 @@ Evidence comes from student-authored code and screenshots discussed in tutoring,
 
 ## Post-professional-certificate review protocol (do NOT run prematurely)
 
-At completion of the full Deep Learning Specialization, review **all five courses** plus the earlier ML Specialization. Extend this file with new course/week observations, especially DLS Courses 3–5 (not yet evidenced here). Conduct one short, student-approved capstone assessment rather than another generic course:
+At completion of the full Deep Learning Specialization, review **all five courses** plus the earlier ML Specialization. Extend this file with new course/week observations, especially remaining DLS Courses 3–5 (Course 3 notes now documented). Conduct one short, student-approved capstone assessment rather than another generic course:
 
 1. **Tensor exercise:** unseen shapes, broadcasting, slicing, reduction, batch layout; explain expected output before running.
 2. **Model exercise:** small PyTorch classifier; dataset/labels, forward, loss, backward, AdamW, scheduler, train/eval, save/load, held-out metric; explain each state transition.
@@ -92,3 +92,12 @@ This guardrail is also installed in [AGENTS.md](../AGENTS.md) and [the adaptive 
 **What to assess later:** (1) predict TensorFlow matrix/label shapes for an unseen batch, (2) explain raw logits vs softmax probabilities and `from_logits=True`, (3) show why summing per-example losses then dividing by example count handles uneven batches, (4) write a tiny ungraded `GradientTape`+optimizer step from memory, (5) distinguish immutable tensor from trainable variable and separate gradients from optimizer updates. Track independent vs reference-assisted results separately.
 
 **Course decision:** continue DLS as planned; no new course gate. Revisit these topics during the post-certificate diagnostic and before the PyTorch transition.
+
+
+## 2026-12-12 — DLS Course 3: engineering strategy checkpoint
+
+Student supplied theoretical course notes and requested permanent integration and reconciliation with prior errors. [Dedicated reference](ML_ENGINEERING_STRATEGY_AND_SYSTEM_DESIGN.md). No new quiz score, independent solution, or certificate completion is asserted from this request alone.
+
+Reconcile existing evidence: tensor layout remains a recurring implementation gap (ML K-means, DQN, DLS broadcasting/reshape and mini-batches); formula completeness remains a practice target (/m, terminal mask, Adam correction), with successful later implementations demonstrating progress. TensorFlow string-versus-variable and nested calls are syntax issues, not proof of algorithmic misunderstanding. Experimental design now has a stronger conceptual framework: revisit earlier random-vs-grid, budget-dependent panda/caviar and learned-vs-tuned BatchNorm parameters using controlled experiments. Course 3 study is not yet evidence that these earlier errors are independently resolved.
+
+Post-full-DLS review: add an unseen diagnostic ladder (human proxy, train, training-dev, dev, test), choose an intervention, calculate F1/weighted error, prioritize overlapping failure categories and design leakage-free target splits. Then connect to a synthetic telecom/LLM evaluation case. Keep the existing tensor, calculus, dataflow and independent coding probes; combine into one small project rather than multiple courses. Distinguish reference-assisted from hint-assisted work. No new compulsory gate, no Python restart, no roadmap sequence change.
