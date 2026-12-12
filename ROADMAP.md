@@ -32,7 +32,7 @@ Study all five courses in their sequence, prioritizing the difficult connections
 
 Use targeted mathematics refreshers only when actual bottlenecks occur, rather than mandatory repetition of an entire prior math specialization.
 
-**Course-specific evidence:** [Deep Learning Specialization Progress Tracker](knowledge/DEEP_LEARNING_SPECIALIZATION_PROGRESS.md). The student has started Course 1; specific DLS lessons, labs and test results are not yet reported.
+**Course-specific evidence:** [Deep Learning Specialization Progress Tracker](knowledge/DEEP_LEARNING_SPECIALIZATION_PROGRESS.md). Course 1 completed as reported; Course 2 lab evidence through Week 3 recorded; Course 3 theoretical notes consolidated. Exact course/certificate award status not independently verified. See the [cumulative diagnostic](knowledge/CUMULATIVE_LEARNING_DIAGNOSTIC.md).
 
 ## Phase 3B — PyTorch for Deep Learning Professional Certificate
 
@@ -62,8 +62,13 @@ Certificates document learning progress. Job readiness depends on independently 
 
 ## Current next action
 
-**Continue Deep Learning Specialization, Course 1: Neural Networks and Deep Learning.** Keep existing student-first guided coding procedure. When a lab passes, conduct a post-test numerical/data-shape walkthrough on request and update the canonical cheat sheet and knowledge records selectively.
+**Continue Deep Learning Specialization from the Course 3 checkpoint toward CNNs and Sequence Models.** Keep existing student-first guided coding procedure. When a lab passes, conduct a post-test numerical/data-shape walkthrough on request and update the canonical cheat sheet and knowledge records selectively.
 
 ## Long-term destination
 
 Production-capable ML/LLM engineer with distinctive expertise in Voice/Telecom systems. Depth, correctness and engineering judgment take priority over speed or the number of credentials.
+
+
+## 2026-12-12 — Personalized reconciliation
+
+Keep DLS → PyTorch → Transformers/LLM → production AI. [Course 3 strategy reference](knowledge/ML_ENGINEERING_STRATEGY_AND_SYSTEM_DESIGN.md) adds evaluation and diagnostic design to the existing implementation targets. After full DLS completion, use the canonical cumulative diagnostic for a student-approved integrated review: tensor shapes, equation-to-code precision, independent training loop, controlled hyperparameter search, data mismatch/error analysis and a privacy-safe telecom evaluation. No additional broad certificate or mandatory detour is justified by current evidence.
