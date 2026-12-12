@@ -1857,3 +1857,30 @@ for batch_x, batch_y in dataset.batch(2).prefetch(2):
 **Lab parameters (not universal defaults):** 12288→25→12→6, ReLU hidden layers, 6-way classification; Adam learning rate 0.0001, minibatch size 32, prefetch 8, default 1500 epochs (demo call 100). **Modern API caveat:** the source targets TensorFlow 2.3; metric reset is typically `reset_state()` in current TensorFlow rather than the older `reset_states()`.
 
 **LLM bridge:** token logits, cross-entropy, automatic differentiation, AdamW and streaming batches generalize; LLMs additionally need tokenization, attention, masking and sequence-aware shapes. See the dedicated guide for the distinction between course material and future engineering concepts.
+
+
+## DLS Course 3 — evaluation and error-analysis recipes
+
+See [ML Engineering Strategy](ML_ENGINEERING_STRATEGY_AND_SYSTEM_DESIGN.md) for diagnosis and dataset design. These invented examples use examples-as-rows.
+
+```python
+import numpy as np
+from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score
+y = np.array([1, 0, 1, 0, 1])
+pred = np.array([1, 1, 0, 0, 1])
+tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+print(precision_score(y, pred, zero_division=0))
+print(recall_score(y, pred, zero_division=0))
+print(f1_score(y, pred, zero_division=0))
+weights = np.array([1, 5, 2, 1, 1])
+wrong = pred != y
+print(np.average(wrong, weights=weights))  # 0.7
+category = np.array([False, True, False, False, False])
+potential = np.mean(wrong & category)  # 0.2 absolute error reduction upper bound
+```
+
+Use a held-out source-distribution set to separate variance from mismatch. With errors as fractions: estimated bias = train - human_proxy; variance = train_dev - train; mismatch = dev - train_dev. Compare identical inference settings; gaps are estimates. Tune on dev, not test.
+
+### Transfer and multi-label outputs (Keras pattern)
+
+For an already loaded pretrained backbone, set backbone.trainable = False before compiling a new head; call backbone(inputs, training=False) to keep inference-mode statistics. Train the head; if unfreezing, recompile with a smaller learning rate and verify trainable variables. Independent binary labels use Dense(k, activation="sigmoid") and BinaryCrossentropy; mutually exclusive classes use softmax or logits with matching categorical loss. Missing labels require explicit masking. See sections 7 and 10 for loss and evaluation conventions.
