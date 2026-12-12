@@ -54,6 +54,10 @@ Extend this same canonical file as I learn new coding topics. Keep the focused n
 
 - [Geoffrey Hinton Interview — Complete Guided Study](knowledge/GEOFFREY_HINTON_INTERVIEW_COMPLETE_STUDY.md) — the full 40-minute Heroes of Deep Learning interview explained in accessible but technically faithful language: early backprop and word embeddings, Boltzmann machines, variational inference, ReLU, biological learning, fast weights, capsules, predictable representations, research advice and the symbolic-AI versus vector-thought argument. Includes the exact interview timeline, caveats and links to previous labs.
 
+## ML Engineering Strategy & System Design
+
+[**DLS Course 3 — ML Engineering Strategy & System Design**](knowledge/ML_ENGINEERING_STRATEGY_AND_SYSTEM_DESIGN.md) — evaluation, Bayes error, training-dev diagnostics, error analysis, transfer, multi-task and end-to-end learning, with telecom/LLM applications.
+
 ## Core knowledge notes
 
 When a subject becomes foundational enough that I will need it again later, it gets its own detailed reference under `knowledge/`. These are not copied course notes. They are written around the explanations, mistakes, questions, and mental models that actually helped the subject click for me.
