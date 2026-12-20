@@ -18,7 +18,7 @@ The goal is not to collect courses or badges. I want to understand the technolog
 ### Next
 
 - ✅ **Machine Learning Specialization study material and completed labs documented** (external certificate status not independently checked)
-- ▶️ **IN PROGRESS: Andrew Ng — Deep Learning Specialization, Course 1: Neural Networks and Deep Learning** (started 2026-11-05; no DLS assessments reported yet)
+- ▶️ **IN PROGRESS: Andrew Ng — Deep Learning Specialization, Course 4 Week 1: Convolutional Neural Networks** (started DLS 2026-11-05; see evidence tracker for observed labs and unverified certificate status)
 - After this: PyTorch for Deep Learning, Transformers/LLM engineering and production ML/LLMOps
 - Keep writing Python alongside the course instead of only watching lectures.
 - Build small exercises/projects that force me to start from an empty file, reason about the problem, implement it, test it, and explain what I built.
@@ -57,6 +57,11 @@ Extend this same canonical file as I learn new coding topics. Keep the focused n
 ## ML Engineering Strategy & System Design
 
 [**DLS Course 3 — ML Engineering Strategy & System Design**](knowledge/ML_ENGINEERING_STRATEGY_AND_SYSTEM_DESIGN.md) — evaluation, Bayes error, training-dev diagnostics, error analysis, transfer, multi-task and end-to-end learning, with telecom/LLM applications.
+
+## Deep Learning Specialization — Convolutional Neural Networks
+
+- [**C4 W1 — Keras CNNs: ELI5 brain-cell resurrection guide**](knowledge/DLS_C4_W1_KERAS_CNN_ELI5.md) — Dense vs convolution, NumPy-to-Keras transition, Sequential vs Functional, BatchNorm axes, Happy and SIGNS shape/parameter ledgers, automatic training and validation pitfalls.
+- [CNN Python cookbook recipes](knowledge/PYTHON_ML_CODING_CHEAT_SHEET.md#dls-c4-w1--cnn-and-functional-keras-recipes) — reusable layer calls, indexing, dataset and training syntax.
 
 ## Core knowledge notes
 

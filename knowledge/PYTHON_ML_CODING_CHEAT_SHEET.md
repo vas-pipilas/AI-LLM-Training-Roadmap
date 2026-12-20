@@ -8,6 +8,8 @@
 
 ## Navigation
 
+- [DLS C4 W1 — CNN and Functional Keras recipes](#dls-c4-w1--cnn-and-functional-keras-recipes) — shape ledgers, Conv2D, BatchNorm, pooling, chained layer calls, dataset batching, History plotting and prediction.
+
 - [DLS C2 W2 — Optimization methods and Python coding recipes](#dls-c2-w2--optimization-methods-and-python-coding-recipes)
 - [Matrix shape magic — DLS logistic regression debugging](#matrix-shape-magic--dls-logistic-regression-debugging) — transpose, dot, reshape, broadcasting, and shape comments.
 
@@ -1884,3 +1886,164 @@ Use a held-out source-distribution set to separate variance from mismatch. With 
 ### Transfer and multi-label outputs (Keras pattern)
 
 For an already loaded pretrained backbone, set backbone.trainable = False before compiling a new head; call backbone(inputs, training=False) to keep inference-mode statistics. Train the head; if unfreezing, recompile with a smaller learning rate and verify trainable variables. Independent binary labels use Dense(k, activation="sigmoid") and BinaryCrossentropy; mutually exclusive classes use softmax or logits with matching categorical loss. Missing labels require explicit masking. See sections 7 and 10 for loss and evaluation conventions.
+
+## DLS C4 W1 — CNN and Functional Keras recipes
+
+**2026-12-20.** [Detailed CNN ELI5 lab guide](DLS_C4_W1_KERAS_CNN_ELI5.md). These are independent practice examples, not graded exercise templates. Run with TensorFlow, NumPy and (for plotting) pandas/matplotlib installed. Examples use default channels-last NHWC.
+
+### Python syntax: construct vs connect
+
+~~~python
+import tensorflow as tf
+from tensorflow.keras import layers as tfl
+
+x = tf.keras.Input(shape=(5,))   # per-example shape; (None,5)
+dense = tfl.Dense(units=3)        # create configurable callable layer
+a = dense(x)                     # apply/connect to symbolic tensor
+b = tfl.ReLU()(a)                # same two steps, chained
+model = tf.keras.Model(inputs=x, outputs=b)
+print(model.output_shape)        # (None, 3)
+~~~
+
+- Assignment uses one =; equality comparison uses ==.
+- Parentheses group tuples or call objects: (5,) is a one-element tuple; (5) is an int. (f,f) is a shape; f*f is its element count.
+- Keyword arguments are name=value, not a quoted name. Strings such as "relu" and "same" are configuration values.
+- Constructors are case sensitive: MaxPool2D(), ReLU(), Flatten(). Activation("relu") is an alternative; ReLU() best matches the explicit requested class. Do not write max_pool_2d() as a Keras layer constructor.
+- Sequential needs layer objects in a list; Functional connects layers by calling them on the previous output tensor. A symbolic input supplies a shape, not real data.
+- Reference syntax examples are not the exercise's actual hyperparameters: read the filter count, window, stride, padding and activation from the assignment.
+
+### CNN layer constructors and shape contracts
+
+~~~python
+# A different toy architecture, not either lab model
+cnn = tf.keras.Sequential([
+    tf.keras.Input(shape=(12, 12, 1)),
+    tfl.ZeroPadding2D(padding=1),                # (None,14,14,1)
+    tfl.Conv2D(filters=4, kernel_size=(3, 3),
+               strides=1, padding="valid"),     # (None,12,12,4)
+    tfl.BatchNormalization(axis=-1),            # same shape
+    tfl.ReLU(),                                 # same shape
+    tfl.MaxPool2D(pool_size=(2, 2), strides=2),  # (None,6,6,4)
+    tfl.Flatten(),                              # (None,144)
+    tfl.Dense(units=3, activation="softmax")     # (None,3)
+])
+cnn.summary()
+assert cnn.output_shape == (None, 3)
+assert cnn.count_params() == 491  # 40 conv + 16 BN + 435 Dense
+~~~
+
+| Syntax / argument | Meaning and gotcha |
+|---|---|
+| ZeroPadding2D(padding=1) | Adds one row/column on each side, not one total; channels/batch unchanged. Can use ((top,bottom),(left,right)). |
+| Conv2D(filters=4,kernel_size=(3,3),strides=1,padding="valid") | Four output maps, each detector spans all input channels. Stride int expands to both dimensions. Valid uses no automatic padding. |
+| padding="same" | Height/width each become ceil(input/stride), not always original size. Even kernels can require asymmetric padding. |
+| BatchNormalization(axis=-1) | Feature axis last; equivalent to axis=3 for NHWC. Learn gamma/beta per channel; maintain moving mean/variance separately. Train vs inference behavior differs. |
+| ReLU() | Elementwise max(0,z), no shape change; no weights. |
+| MaxPool2D(pool_size=(2,2),strides=2,padding="valid") | Max per window and channel. Default pool size (2,2), unspecified strides use pool size, valid padding. |
+| AveragePooling2D(pool_size=(2,2)) | Mean instead of max; no trainable weights. |
+| Flatten() | Merge nonbatch dimensions, not across examples; shape product preserved. |
+| Dense(units=3,activation="softmax") | Three class probabilities, using the final feature axis; on flattened vector, all features connect. |
+
+Conv parameters = (kh*kw*Cin+1)*Cout, Dense = (features+1)*units, assuming bias. BatchNorm defaults give 4*C state values, half trainable. Inspect actual tensor contracts before doing any maths. GlobalAveragePooling2D() is an alternative to Flatten for some architectures (returns one spatial mean per channel, not the same operation).
+
+~~~python
+# Functional equivalent of a smaller independent example
+inp = tf.keras.Input(shape=(12,12,1))
+z = tfl.Conv2D(4, (3,3), padding="same")(inp)
+a = tfl.ReLU()(z)
+p = tfl.MaxPool2D((2,2))(a)
+f = tfl.Flatten()(p)
+out = tfl.Dense(3, activation="softmax")(f)
+functional = tf.keras.Model(inputs=inp, outputs=out)
+assert functional.output_shape == (None,3)
+assert functional.count_params() == 475
+~~~
+
+### NumPy CNN indexing refresh
+
+~~~python
+import numpy as np
+x = np.arange(2*4*4*3).reshape(2,4,4,3)
+p = np.pad(x, ((0,0),(1,1),(1,1),(0,0)), mode="constant")
+assert p.shape == (2,6,6,3)
+i,h,w,c = 0,1,1,2
+f,s = 2,2
+vs,hs = h*s,w*s
+patch = p[i,vs:vs+f,hs:hs+f,:]    # (2,2,3) all input channels
+one_channel = patch[:,:,c]        # (2,2) one channel, pooling
+weights = np.ones((f,f,3,4))      # four output filters
+bias = np.zeros((1,1,1,4))
+value = np.sum(patch*weights[:,:,:,c]) + bias[0,0,0,c]
+assert np.ndim(value) == 0
+mask = one_channel == np.max(one_channel)
+incoming = 8.0
+max_grad = mask * incoming         # assumes unique max
+avg_grad = np.ones((f,f)) * incoming/(f*f)
+assert avg_grad.sum() == incoming
+~~~
+
+- np.zeros((m,H,W,C)) allocates a new output. np.zeros_like(input) matches shape and dtype; for gradients use floating dtype if original inputs are integer.
+- np.pad adds borders to existing input; it is not output initialization. List a pair for each axis.
+- Index with [i,h,w,c]; do not use input array values where integer slice coordinates are needed. Selecting i or c removes that dimension; slicing with : preserves it.
+- Gradients: use incoming dZ/dA, not the target gradient buffer dA_prev. Accumulate with += for overlapping windows. Crop padding with da_pad[pad:-pad,pad:-pad,:] when pad>0, otherwise use da_pad unchanged. Filter gradient = patch*incoming; input gradient = weights*incoming; bias gradient = incoming (sum over contributions).
+
+### Training data, activation/loss pairing, and model operations
+
+| Output | Target per example | Loss |
+|---|---|---|
+| Dense(1,activation="sigmoid") | 0/1, often shape (m,1) | binary_crossentropy |
+| Dense(K,activation="softmax") | one-hot length K | categorical_crossentropy |
+| Dense(K,activation="softmax") | integer class ID | sparse_categorical_crossentropy |
+| Dense(K) raw logits | integer class ID | SparseCategoricalCrossentropy(from_logits=True) |
+
+For one-hot raw logits use CategoricalCrossentropy(from_logits=True); for binary raw logits use BinaryCrossentropy(from_logits=True). Do not use from_logits=True with probability outputs.
+
+~~~python
+# runnable fabricated inputs to exercise syntax, not a meaningful accuracy benchmark
+rng = np.random.default_rng(42)
+X = rng.integers(0,256,size=(11,12,12,1)).astype("float32") / 255.0
+ids = np.arange(11) % 3
+Y = tf.one_hot(ids, depth=3)
+X_train, X_val, X_test = X[:7], X[7:9], X[9:]
+Y_train, Y_val, Y_test = Y[:7], Y[7:9], Y[9:]
+
+ds = tf.data.Dataset.from_tensor_slices((X_train,Y_train))
+ds = ds.shuffle(buffer_size=7, seed=42).batch(4)
+val = tf.data.Dataset.from_tensor_slices((X_val,Y_val)).batch(4)
+# 7 train examples -> batches of 4 and 3, not 4 and 4
+cnn.compile(optimizer="adam", loss="categorical_crossentropy",
+            metrics=["accuracy"])
+history = cnn.fit(ds, epochs=2, validation_data=val, verbose=0)
+result = cnn.evaluate(X_test,Y_test,return_dict=True,verbose=0)
+prob = cnn.predict(X_test,verbose=0)  # shape (2,3)
+print(np.argmax(prob, axis=-1))      # two integer predictions
+assert prob.shape == (2,3)
+assert np.allclose(prob.sum(axis=-1),1.0,atol=1e-5)
+~~~
+
+Raw arrays alternative: model.fit(X_train,Y_train,epochs=2,batch_size=4,validation_data=(X_val,Y_val)). Batch size in fit is for raw arrays; a batched dataset defines its own batch size. from_tensor_slices((X,Y)) pairs each image with its label using the first axis; shuffle pairs before batching. For single image, use X[0:1] or X[0][None,...], not X[0] alone. The normalization used during training must match inference.
+
+### Pandas History plotting
+
+~~~python
+import pandas as pd
+import matplotlib.pyplot as plt
+df = pd.DataFrame(history.history)   # each metric key -> one column
+loss = df[["loss","val_loss"]].rename(
+    columns={"loss":"train","val_loss":"validation"})
+accuracy = df[["accuracy","val_accuracy"]].rename(
+    columns={"accuracy":"train","val_accuracy":"validation"})
+loss.index = range(1,len(loss)+1)   # epoch labels rather than 0-based row
+accuracy.index = loss.index
+loss.plot(title="Model loss",figsize=(8,4)).set(xlabel="Epoch",ylabel="Loss")
+accuracy.plot(title="Model accuracy",figsize=(8,4)).set(xlabel="Epoch",ylabel="Accuracy")
+plt.show()
+~~~
+
+History.history is a dict of lists (not a dict inside each metric). Double brackets select multiple columns. rename returns a new DataFrame by default; avoid chained views with inplace=True. For validation metrics, validation_data must have been supplied and the keys must exist; inspect history.history.keys(). Curves guide model selection, so never call a repeatedly examined validation set an untouched final test. Fake random data in the mini-example only verifies API usage, not model quality.
+
+### Before running any CNN
+
+Predict the shape at every layer. Confirm the label representation matches output/loss. Check channels-last versus channels-first. Use model.summary() and count_params() before training (summary formatting and optimizer-state counts can vary by version). For inference call model(x,training=False) or predict; BatchNorm uses moving statistics. In production track training/validation/test data provenance and reproduce preprocessing.
+
+Official references: [Conv2D](https://www.tensorflow.org/api_docs/python/tf/keras/layers/Conv2D), [BatchNormalization](https://www.tensorflow.org/api_docs/python/tf/keras/layers/BatchNormalization), [Functional API](https://www.tensorflow.org/guide/keras/functional), [Model](https://www.tensorflow.org/api_docs/python/tf/keras/Model).

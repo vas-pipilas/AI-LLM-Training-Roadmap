@@ -604,3 +604,7 @@ print(toy([tf.ones((2,3)), tf.ones((2,2))]).shape) # (2,1)
 ~~~
 
 Course training uses MeanSquaredError, Adam(learning_rate=0.01), compile, fit(epochs=30), evaluate, predict. These automatically handle gradients, unlike the earlier collaborative-filtering lab's explicit GradientTape custom training loop. Input StandardScaler, target MinMaxScaler((-1,1)), and output tf.linalg.l2_normalize serve distinct purposes. Similar-movie search reuses only the trained item tower to obtain 847 x 32 embeddings and ranks by squared Euclidean distance. Read dedicated note for source limitations and public-test evidence.
+
+## CNN layers and Functional API — next step (DLS C4 W1)
+
+The same weighted-sum neuron is used in Conv2D, but each output draws from a local patch and shares its filter weights across spatial positions. Dense can still be the classification head. Sequential and Functional are model wiring APIs, not different neuron algorithms. A simple CNN can be built with either. Functional's explicit layer calls support branching, shared layers and residuals. See [CNN Keras ELI5 lab guide](DLS_C4_W1_KERAS_CNN_ELI5.md) for both architectures, BatchNorm axes, exact shape/parameter ledgers and the training workflow; [canonical cookbook](PYTHON_ML_CODING_CHEAT_SHEET.md#dls-c4-w1--cnn-and-functional-keras-recipes) for independent examples. Keep one canonical syntax collection.

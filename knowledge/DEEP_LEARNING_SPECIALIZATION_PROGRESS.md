@@ -1,9 +1,9 @@
 # Deep Learning Specialization — Personalized Progress and Learning Evidence
 
 **Started:** 2026-11-05 (student-reported).
-**Current checkpoint:** Course 3 — Structuring Machine Learning Projects (theoretical notes supplied).
+**Current checkpoint:** Course 4 Week 1 — Convolutional Neural Networks, manual NumPy and Keras application labs (2026-12-20).
 **Training goal:** ML/LLM Engineering, with practical Voice/Telecom expertise.
-**Progress:** Course 1 completed as reported; Course 2 labs through Week 3 documented; Course 3 notes studied. Certificate status not independently verified.
+**Progress:** Course 1 completed as reported; Course 2 labs through Week 3 documented; Course 3 notes studied; both Course 4 Week 1 Keras model implementations supplied. Certificate status not independently verified.
 
 This tracker is the **course-specific evidence record**. The [adaptive training contract](ADAPTIVE_ML_LLM_TRAINING_CONTRACT.md) describes the standing evaluation policy, [ROADMAP.md](../ROADMAP.md) establishes course sequence, and [LEARNING_LOG.md](../LEARNING_LOG.md) records major milestones. Do not duplicate every chat message or turn a single question into a diagnosis.
 
@@ -108,3 +108,7 @@ Add entries after specific labs or substantial conceptual milestones. Every entr
 ### 2026-12-12 — Course 3 strategy
 
 [Course 3 reference](ML_ENGINEERING_STRATEGY_AND_SYSTEM_DESIGN.md) and [cumulative diagnostic](CUMULATIVE_LEARNING_DIAGNOSTIC.md) updated. Source study and integration are documented; independent diagnostic performance and external course completion remain unverified. Continue planned sequence.
+
+### 2026-12-20 — Course 4 Week 1: CNNs in TensorFlow/Keras
+
+The learner worked through CNN forward and backward operations in NumPy, then submitted C4W1_Assignment_2.py containing the Happy binary Sequential CNN and the SIGNS multiclass Functional CNN. Calculated layer totals 37,633 (37,569 trainable, 64 moving statistics) and 1,310 respectively. Code and expected architecture documented in [CNN Keras ELI5 guide](DLS_C4_W1_KERAS_CNN_ELI5.md); actual training metrics and executed Keras tests not present in the export. See [cumulative diagnostic](CUMULATIVE_LEARNING_DIAGNOSTIC.md) for reconciled strengths, recurring tensor challenges and deferred practice. Continue course trajectory at learner's pace.
