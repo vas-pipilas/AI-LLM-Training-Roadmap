@@ -2047,3 +2047,34 @@ History.history is a dict of lists (not a dict inside each metric). Double brack
 Predict the shape at every layer. Confirm the label representation matches output/loss. Check channels-last versus channels-first. Use model.summary() and count_params() before training (summary formatting and optimizer-state counts can vary by version). For inference call model(x,training=False) or predict; BatchNorm uses moving statistics. In production track training/validation/test data provenance and reproduce preprocessing.
 
 Official references: [Conv2D](https://www.tensorflow.org/api_docs/python/tf/keras/layers/Conv2D), [BatchNormalization](https://www.tensorflow.org/api_docs/python/tf/keras/layers/BatchNormalization), [Functional API](https://www.tensorflow.org/guide/keras/functional), [Model](https://www.tensorflow.org/api_docs/python/tf/keras/Model).
+
+
+## DLS C4 W2 — Residual connections and ResNet recipes
+
+Full explanation: [ResNet-50 ELI5 field guide](DLS_C4_W2_RESNET_ELI5.md).
+
+~~~python
+from tensorflow.keras.layers import Input, Dense, Add, Activation
+from tensorflow.keras.models import Model
+x = Input(shape=(4,))
+shortcut = x
+residual = Dense(4)(x)
+y = Activation('relu')(Add()([residual, shortcut]))
+toy_model = Model(inputs=x, outputs=y)
+~~~
+
+Add()([a,b]) performs elementwise addition; use matching shapes for residual blocks. Add is a Keras layer, not tf.Add. Keep the original tensor reference before reassigning the main path. Projection shortcuts transform the saved shortcut tensor, not the already transformed main tensor. No ReLU on either branch immediately before the merge in this lab.
+
+Conv2D kernel_size=f or (f,f) is a square window; strides=s or (s,s) controls sampling. Valid means no padding; same preserves H/W at stride 1 and gives ceil(N/s) otherwise. A 1x1 projection can change channels via filters and H/W via stride. BatchNormalization(axis=3) is per-channel NHWC normalization. AveragePooling2D() defaults to 2x2 pooling and stride 2. Initializer factories accept seed=0 for grading; seed is not the weight value. Repeated calls to a block factory create independent layer variables, not shared weights.
+
+~~~python
+# Inference shape example for the lab's own SIGNS preprocessing
+import numpy as np
+pixels = np.zeros((64,64,3), dtype=np.float32)
+batch = np.expand_dims(pixels / 255.0, axis=0)
+assert batch.shape == (1,64,64,3)
+# probabilities = trained_model.predict(batch)
+# labels = np.argmax(probabilities, axis=1)
+~~~
+
+Both residual paths execute in training and inference. Model construction does not train; compile configures, fit trains, evaluate measures, predict infers. See the field guide for gradient caveats and the full stage shape table.
