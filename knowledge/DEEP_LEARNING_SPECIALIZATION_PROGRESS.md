@@ -112,3 +112,6 @@ Add entries after specific labs or substantial conceptual milestones. Every entr
 ### 2026-12-20 — Course 4 Week 1: CNNs in TensorFlow/Keras
 
 The learner worked through CNN forward and backward operations in NumPy, then submitted C4W1_Assignment_2.py containing the Happy binary Sequential CNN and the SIGNS multiclass Functional CNN. Calculated layer totals 37,633 (37,569 trainable, 64 moving statistics) and 1,310 respectively. Code and expected architecture documented in [CNN Keras ELI5 guide](DLS_C4_W1_KERAS_CNN_ELI5.md); actual training metrics and executed Keras tests not present in the export. See [cumulative diagnostic](CUMULATIVE_LEARNING_DIAGNOSTIC.md) for reconciled strengths, recurring tensor challenges and deferred practice. Continue course trajectory at learner's pace.
+
+## 2026-12-30 — C4 W2 Assignment 1: ResNet-50
+Completed all three implementations in the supplied export: identity block, convolutional block and ResNet50 assembly. Identity test pass reported by learner; remaining implementations reviewed statically, final grader/training results not supplied. Stage assembly correct first attempt (14 lines). [ELI5 study guide](DLS_C4_W2_RESNET_ELI5.md). Next: continue C4 W2 course sequence; no independent-mastery claim.
